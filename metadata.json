@@ -1,0 +1,6 @@
+{
+  "name": "AI Skill Passport",
+  "description": "Digital skills verification, credential mapping, GitHub project showcase, and bridging pathway platform for refugees, displaced talent, and international job seekers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,419 @@
+{
+  "entities": {
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Core user account and role record linked to Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["candidate", "assessor", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "CandidateProfile": {
+      "title": "CandidateProfile",
+      "description": "Private candidate profile containing personal, education, experience, and privacy settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "country": { "type": "string", "maxLength": 100 },
+        "location": { "type": "string", "maxLength": 120 },
+        "headline": { "type": "string", "maxLength": 180 },
+        "bio": { "type": "string", "maxLength": 3000 },
+        "email": { "type": "string", "maxLength": 254 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "education": { "type": "array", "description": "Up to 20 education entries." },
+        "experience": { "type": "array", "description": "Up to 25 work experience entries." },
+        "languages": { "type": "array", "description": "Up to 20 spoken languages." },
+        "careerInterests": { "type": "array", "description": "Up to 15 career interest tags." },
+        "shareEnabled": { "type": "boolean" },
+        "shareContact": { "type": "boolean" },
+        "publicSlug": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "aiSummary": { "type": "string", "maxLength": 3000 },
+        "completionPct": { "type": "number" },
+        "isDemo": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "email", "shareEnabled", "shareContact", "publicSlug", "completionPct", "createdAt", "updatedAt"]
+    },
+    "PublicPassport": {
+      "title": "PublicPassport",
+      "description": "Sanitized public portfolio snapshot published only with candidate consent.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 3, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "shareEnabled": { "type": "boolean" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "photoUrl": { "type": "string", "maxLength": 1000 },
+        "country": { "type": "string", "maxLength": 100 },
+        "location": { "type": "string", "maxLength": 120 },
+        "headline": { "type": "string", "maxLength": 180 },
+        "bio": { "type": "string", "maxLength": 3000 },
+        "aiSummary": { "type": "string", "maxLength": 3000 },
+        "contactEmail": { "type": "string", "maxLength": 254 },
+        "education": { "type": "array" },
+        "experience": { "type": "array" },
+        "languages": { "type": "array" },
+        "skills": { "type": "array" },
+        "qualifications": { "type": "array" },
+        "featuredProject": { "type": "object" },
+        "assessmentStats": { "type": "object" },
+        "isDemo": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "slug", "shareEnabled", "fullName", "updatedAt"]
+    },
+    "Qualification": {
+      "title": "Qualification",
+      "description": "Academic or professional qualification submitted by candidate.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "institution": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "country": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "level": { "type": "string", "maxLength": 80 },
+        "startDate": { "type": "string", "maxLength": 30 },
+        "completionDate": { "type": "string", "maxLength": 30 },
+        "certificateInfo": { "type": "string", "maxLength": 1000 },
+        "supportingDocUrl": { "type": "string", "maxLength": 1000 },
+        "supportingDocName": { "type": "string", "maxLength": 200 },
+        "aiAnalysis": { "type": "object" },
+        "reviewStatus": { "type": "string", "enum": ["pending", "under_review", "verified", "needs_info", "rejected"] },
+        "assessorNotes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "institution", "country", "level", "reviewStatus", "createdAt", "updatedAt"]
+    },
+    "SkillCatalogItem": {
+      "title": "SkillCatalogItem",
+      "description": "Standard skill taxonomy entry.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "category": { "type": "string", "enum": ["technical", "professional", "language", "domain"] },
+        "description": { "type": "string", "maxLength": 500 },
+        "isPublic": { "type": "boolean" }
+      },
+      "required": ["name", "category", "isPublic"]
+    },
+    "CandidateSkill": {
+      "title": "CandidateSkill",
+      "description": "Candidate registered skill with proficiency, evidence, and verification state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["technical", "professional", "language", "domain"] },
+        "proficiency": { "type": "string", "enum": ["beginner", "intermediate", "advanced", "expert"] },
+        "evidenceUrl": { "type": "string", "maxLength": 1000 },
+        "evidenceName": { "type": "string", "maxLength": 200 },
+        "evidenceNotes": { "type": "string", "maxLength": 1000 },
+        "assessmentStatus": { "type": "string", "enum": ["not_started", "ai_assessed", "under_review", "verified", "rejected"] },
+        "verificationSource": { "type": "string", "enum": ["self_declared", "ai_assisted", "assessor_verified"] },
+        "aiNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "category", "proficiency", "assessmentStatus", "verificationSource", "createdAt", "updatedAt"]
+    },
+    "ProjectShowcase": {
+      "title": "ProjectShowcase",
+      "description": "Candidate featured project submission with GitHub link and assessor status.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 3000 },
+        "problemSolved": { "type": "string", "maxLength": 2000 },
+        "proposedSolution": { "type": "string", "maxLength": 2000 },
+        "technologies": { "type": "array" },
+        "contributions": { "type": "string", "maxLength": 2000 },
+        "githubUrl": { "type": "string", "maxLength": 500 },
+        "liveDemoUrl": { "type": "string", "maxLength": 500 },
+        "screenshotUrl": { "type": "string", "maxLength": 1000 },
+        "skillsDemonstrated": { "type": "array" },
+        "completionDate": { "type": "string", "maxLength": 30 },
+        "isFeatured": { "type": "boolean" },
+        "reviewStatus": { "type": "string", "enum": ["draft", "submitted", "under_review", "verified", "needs_revision", "rejected"] },
+        "assessorNotes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "description", "isFeatured", "reviewStatus", "createdAt", "updatedAt"]
+    },
+    "ProjectEvidence": {
+      "title": "ProjectEvidence",
+      "description": "Supporting artifact or document linked to a project.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "fileType": { "type": "string", "maxLength": 80 },
+        "fileUrl": { "type": "string", "maxLength": 1000 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["submitted", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "projectId", "title", "status", "createdAt"]
+    },
+    "GithubRepository": {
+      "title": "GithubRepository",
+      "description": "Retrieved public GitHub repository metadata.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "repoUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "owner": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "languages": { "type": "object" },
+        "readmeExcerpt": { "type": "string", "maxLength": 6000 },
+        "fileTree": { "type": "array" },
+        "stars": { "type": "number" },
+        "defaultBranch": { "type": "string", "maxLength": 100 },
+        "repoUpdatedAt": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "repoUrl", "owner", "name", "createdAt"]
+    },
+    "RepositoryAnalysis": {
+      "title": "RepositoryAnalysis",
+      "description": "AI-assisted analysis of a retrieved GitHub repository.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "repoId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 3000 },
+        "architectureNotes": { "type": "string", "maxLength": 2000 },
+        "detectedSkills": { "type": "array" },
+        "proficiencyCaveat": { "type": "string", "maxLength": 1000 },
+        "verificationChecklist": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "repoId", "summary", "proficiencyCaveat", "createdAt"]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "Micro-assessment module definition.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 80 },
+        "skillArea": { "type": "string", "maxLength": 120 },
+        "difficulty": { "type": "string", "enum": ["foundational", "intermediate", "advanced"] },
+        "durationMinutes": { "type": "number" },
+        "description": { "type": "string", "maxLength": 1000 },
+        "questions": { "type": "array" },
+        "isPublic": { "type": "boolean" }
+      },
+      "required": ["title", "category", "skillArea", "difficulty", "isPublic"]
+    },
+    "AssessmentResult": {
+      "title": "AssessmentResult",
+      "description": "Candidate micro-assessment submission and AI competency analysis.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assessmentId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "assessmentTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "submitted", "under_review", "completed"] },
+        "score": { "type": "number" },
+        "maxScore": { "type": "number" },
+        "submissionNotes": { "type": "string", "maxLength": 2000 },
+        "aiFeedback": { "type": "string", "maxLength": 3000 },
+        "assessorDecision": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "assessmentId", "assessmentTitle", "status", "score", "maxScore", "createdAt", "updatedAt"]
+    },
+    "CredentialReview": {
+      "title": "CredentialReview",
+      "description": "Assessor review record for a submitted qualification.",
+      "type": "object",
+      "properties": {
+        "qualificationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidateId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assessorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assessorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "decision": { "type": "string", "enum": ["verified", "needs_info", "rejected"] },
+        "equivalencyNotes": { "type": "string", "maxLength": 2000 },
+        "comments": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["qualificationId", "candidateId", "assessorId", "assessorName", "decision", "createdAt"]
+    },
+    "BridgingRecommendation": {
+      "title": "BridgingRecommendation",
+      "description": "Personalized bridging or skills-gap recommendation for a candidate.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "missingCompetency": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "priority": { "type": "string", "enum": ["high", "medium", "low"] },
+        "pathwayType": { "type": "string", "maxLength": 100 },
+        "recommendedCourse": { "type": "string", "maxLength": 250 },
+        "provider": { "type": "string", "maxLength": 150 },
+        "estimatedWeeks": { "type": "number" },
+        "rationale": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "missingCompetency", "priority", "recommendedCourse", "createdAt"]
+    },
+    "LearningOpportunity": {
+      "title": "LearningOpportunity",
+      "description": "Verified external learning, bridging, or certification pathway.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "provider": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "category": { "type": "string", "maxLength": 100 },
+        "format": { "type": "string", "maxLength": 80 },
+        "duration": { "type": "string", "maxLength": 80 },
+        "cost": { "type": "string", "maxLength": 80 },
+        "url": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "targetSkills": { "type": "array" },
+        "isVerifiedExternal": { "type": "boolean" },
+        "region": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "provider", "category", "url", "isVerifiedExternal", "createdAt"]
+    },
+    "OpportunityApplication": {
+      "title": "OpportunityApplication",
+      "description": "Candidate tracking record for external bridging courses and referrals.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "opportunityId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "opportunityTitle": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "provider": { "type": "string", "minLength": 1, "maxLength": 150 },
+        "status": { "type": "string", "enum": ["not_started", "in_progress", "submitted", "under_review", "completed"] },
+        "referralStatus": { "type": "string", "enum": ["none", "requested", "referred", "confirmed"] },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "opportunityId", "opportunityTitle", "provider", "status", "referralStatus", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification for reviews, assessments, and system updates.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "type": { "type": "string", "enum": ["assessment", "credential", "project", "bridging", "system"] },
+        "isRead": { "type": "boolean" },
+        "linkTab": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "type", "isRead", "createdAt"]
+    },
+    "AssessorReview": {
+      "title": "AssessorReview",
+      "description": "Official assessor review decision across projects, skills, or profiles.",
+      "type": "object",
+      "properties": {
+        "targetType": { "type": "string", "enum": ["project", "skill", "qualification", "evidence", "profile"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "candidateId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assessorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "assessorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "decision": { "type": "string", "enum": ["approved", "rejected", "needs_revision"] },
+        "comments": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["targetType", "targetId", "candidateId", "assessorId", "assessorName", "decision", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "User account records and RBAC roles."
+    },
+    "/profiles/{userId}": {
+      "schema": { "$ref": "#/entities/CandidateProfile" },
+      "description": "Private candidate profile documents."
+    },
+    "/publicPassports/{slug}": {
+      "schema": { "$ref": "#/entities/PublicPassport" },
+      "description": "Consent-gated public portfolio snapshots."
+    },
+    "/qualifications/{qualId}": {
+      "schema": { "$ref": "#/entities/Qualification" },
+      "description": "Candidate academic and professional qualifications."
+    },
+    "/skillsCatalog/{skillId}": {
+      "schema": { "$ref": "#/entities/SkillCatalogItem" },
+      "description": "Shared standard skills taxonomy."
+    },
+    "/candidateSkills/{skillId}": {
+      "schema": { "$ref": "#/entities/CandidateSkill" },
+      "description": "Candidate skills with evidence and verification status."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectShowcase" },
+      "description": "Candidate featured project submissions."
+    },
+    "/projectEvidence/{evidenceId}": {
+      "schema": { "$ref": "#/entities/ProjectEvidence" },
+      "description": "Supporting project evidence attachments."
+    },
+    "/githubRepositories/{repoId}": {
+      "schema": { "$ref": "#/entities/GithubRepository" },
+      "description": "Retrieved public GitHub repository metadata."
+    },
+    "/repositoryAnalyses/{analysisId}": {
+      "schema": { "$ref": "#/entities/RepositoryAnalysis" },
+      "description": "AI-assisted GitHub repository analyses."
+    },
+    "/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/Assessment" },
+      "description": "Micro-assessment catalog."
+    },
+    "/assessmentResults/{resultId}": {
+      "schema": { "$ref": "#/entities/AssessmentResult" },
+      "description": "Candidate micro-assessment submissions and scores."
+    },
+    "/credentialReviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/CredentialReview" },
+      "description": "Assessor decisions on submitted qualifications."
+    },
+    "/bridgingRecommendations/{recId}": {
+      "schema": { "$ref": "#/entities/BridgingRecommendation" },
+      "description": "AI-generated skills gap and bridging recommendations."
+    },
+    "/learningOpportunities/{oppId}": {
+      "schema": { "$ref": "#/entities/LearningOpportunity" },
+      "description": "Verified external learning and bridging opportunities."
+    },
+    "/applications/{appId}": {
+      "schema": { "$ref": "#/entities/OpportunityApplication" },
+      "description": "Candidate application and referral tracking."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Candidate and admin notifications."
+    },
+    "/assessorReviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/AssessorReview" },
+      "description": "Human assessor verification decisions."
+    }
+  }
+}
